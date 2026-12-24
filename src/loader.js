@@ -18,7 +18,7 @@ export function createLoader(calm) {
 
   return {
     set(share) { target = Math.max(target, share * 0.9); },
-    fail(text) { gsap.ticker.remove(tick); const p = root.querySelector('p'); p.textContent = text; p.style.cssText = 'font-size:14px;letter-spacing:0;text-indent:0;color:#fff;background:none'; },
+    fail(text) { gsap.ticker.remove(tick); const p = root.querySelector('p'); p.textContent = text; p.style.cssText = 'font-size:14px;letter-spacing:0;text-indent:0;color:#0f1418;background:none'; },
     // вернёт управление в момент, когда шторка начинает открываться
     async done() {
       const wait = 1700 - (performance.now() - started);

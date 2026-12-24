@@ -6,11 +6,13 @@ import * as THREE from 'three';
 function backdrop() {
   const c = Object.assign(document.createElement('canvas'), { width: 750, height: 1624 });
   const g = c.getContext('2d');
-  g.font = "800 190px 'Unbounded Variable', sans-serif";
   g.textBaseline = 'middle';
+  g.textAlign = 'center';
   [['AGERA', 'rgba(15,20,24,.08)'], ['RS 447', 'rgba(255,90,10,.5)'], ['AGERA', 'rgba(15,20,24,.55)']].forEach(([word, color], i) => {
     g.fillStyle = color;
-    g.fillText(word, i === 1 ? 60 : -30, 930 + i * 210);
+    g.font = "800 100px 'Unbounded Variable', sans-serif";
+    g.font = `800 ${Math.floor(100 * 520 / g.measureText(word).width)}px 'Unbounded Variable', sans-serif`;
+    g.fillText(word, 375, 930 + i * 135);
   });
   const map = new THREE.CanvasTexture(c);
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
@@ -19,7 +21,6 @@ function backdrop() {
     fragmentShader: 'uniform sampler2D map; uniform float alpha, shift; varying vec2 v; void main() { vec4 t = texture2D(map, vec2(v.x + shift, v.y)); gl_FragColor = vec4(t.rgb, t.a * alpha); }',
     blending: THREE.CustomBlending, depthTest: false, depthWrite: false,
   }));
-  map.wrapS = THREE.RepeatWrapping;
   mesh.renderOrder = -10;
   mesh.frustumCulled = false;
   return mesh;
@@ -51,7 +52,7 @@ export function createGlass(renderer, scene) {
         vec2 from = gl_FragCoord.xy + bend;
         vec3 col = vec3(0.0);
         for (int i = 0; i < 16; i++) {
-          float a = float(i) * 2.39996, r = sqrt((float(i) + 0.5) / 16.0) * 9.0 * px * (1.0 - edge * 0.9);
+          float a = float(i) * 2.39996, r = sqrt((float(i) + 0.5) / 16.0) * 3.5 * px * (1.0 - edge * 0.8);
           vec2 o = from + vec2(cos(a), sin(a)) * r;
           col += vec3(at(o + bend * 0.12).r, at(o).g, at(o - bend * 0.12).b);
         }

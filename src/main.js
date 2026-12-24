@@ -447,7 +447,7 @@ gsap.ticker.add((_, dt) => {
   if (glass) {
     const u = glass.back.material.uniforms;
     u.alpha.value = (1 - (s.word ?? 1)) * (1 - s.night);
-    u.shift.value = (s.prog ?? 0) * 1.6;
+    u.shift.value = Math.sin((s.prog ?? 0) * 14) * 0.02;
   }
   renderer.render(scene, camera);
   if (glass && innerWidth <= 760) glass.render(cards, bg);

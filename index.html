@@ -6,11 +6,11 @@
   <meta name="theme-color" content="#dfe3e6">
   <title>Koenigsegg Agera RS</title>
   <style>
-    #load { position: fixed; z-index: 10; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; background: radial-gradient(70% 55% at 50% 45%, #141b22, #05070a 75%); color: #f2f5f7; clip-path: ellipse(150% 150% at 50% 0%); --p: 0; font-family: 'Unbounded Variable', system-ui, sans-serif; }
+    #load { position: fixed; z-index: 10; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; background: radial-gradient(70% 55% at 50% 45%, #fff, #e6eaed 80%); color: #0f1418; clip-path: ellipse(150% 150% at 50% 0%); --p: 0; font-family: 'Unbounded Variable', system-ui, sans-serif; }
     #load .dial { position: relative; width: min(320px, 74vw); aspect-ratio: 1; }
     #load svg { width: 100%; height: 100%; overflow: visible; fill: none; transform: rotate(135deg); }
-    #load .track { stroke: #fff; stroke-opacity: .08; stroke-width: 2; stroke-dasharray: 75 100; }
-    #load .marks { stroke: #fff; stroke-opacity: .45; stroke-width: 8; stroke-dasharray: .25 3.5; mask: url(#arc); }
+    #load .track { stroke: #0f1418; stroke-opacity: .1; stroke-width: 2; stroke-dasharray: 75 100; }
+    #load .marks { stroke: #0f1418; stroke-opacity: .4; stroke-width: 8; stroke-dasharray: .25 3.5; mask: url(#arc); }
     #load .red { stroke: #ff5a0a; stroke-width: 8; stroke-dasharray: .25 1; stroke-dashoffset: -63; }
     #load .fill { stroke: #ff5a0a; stroke-width: 3; stroke-linecap: round; stroke-dasharray: calc(var(--p) * 75) 100; filter: drop-shadow(0 0 2px #ff5a0a); }
     #load .needle { position: absolute; inset: 0; rotate: calc(-135deg + var(--p) * 270deg); }
@@ -18,9 +18,9 @@
     #load .value { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; }
     #load output { font-size: clamp(52px, 16vw, 76px); font-weight: 200; line-height: 1; font-variant-numeric: tabular-nums; }
     #load small { font-size: 12px; opacity: .5; margin-top: 6px; }
-    #load p { font-size: clamp(22px, 7vw, 34px); font-weight: 700; letter-spacing: .34em; text-indent: .34em; text-align: center; color: transparent; background: linear-gradient(90deg, #fff calc(var(--p) * 100%), rgb(255 255 255 / .12) 0); background-clip: text; -webkit-background-clip: text; }
+    #load p { font-size: clamp(22px, 7vw, 34px); font-weight: 700; letter-spacing: .34em; text-indent: .34em; text-align: center; color: transparent; background: linear-gradient(90deg, #0f1418 calc(var(--p) * 100%), rgb(15 20 24 / .12) 0); background-clip: text; -webkit-background-clip: text; }
     #load.redline .dial { animation: rev .25s ease-in-out; }
-    @keyframes rev { 50% { scale: 1.06; filter: brightness(1.5); } }
+    @keyframes rev { 50% { scale: 1.06; filter: saturate(1.6); } }
   </style>
 </head>
 <body>
