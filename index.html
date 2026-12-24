@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#dfe3e6">
+  <title>Koenigsegg Agera RS</title>
+</head>
+<body>
+  <div id="word" aria-hidden="true"><span>A</span><span>G</span><span>E</span><span>R</span><span>A</span></div>
+  <div id="bar" aria-hidden="true"></div>
+  <canvas id="gl" aria-label="3D-модель Koenigsegg Agera RS"></canvas>
+  <div id="load" role="status">0%</div>
+  <nav id="dots" aria-label="Разделы"></nav>
+  <header><span>Koenigsegg</span><span>Agera RS</span></header>
+
+  <button id="again" type="button">Потяните ещё, чтобы вернуться в начало<i></i></button>
+  <div id="curtain" aria-hidden="true">AGERA</div>
+
+  <main>
+    <section class="hero">
+      <h1>Agera RS</h1>
+      <p>Шведский гиперкар. «Agera» по-шведски значит «действовать».</p>
+      <span class="cue">Листайте</span>
+    </section>
+
+    <section class="left" id="side">
+      <div>
+        <h2>Форма режет воздух</h2>
+        <p>Кузов из углеродного волокна, активная аэродинамика и крыло, которое держит машину на дороге.</p>
+        <dl><div><dt>Снаряжённая масса</dt><dd>1395 кг</dd></div></dl>
+      </div>
+    </section>
+
+    <section class="right" id="wheel">
+      <div>
+        <h2>Карбон до самого обода</h2>
+        <p>Для RS предлагались полые углепластиковые диски. Меньше массы там, где она крутится.</p>
+        <dl><div><dt>Передние тормозные диски</dt><dd>397 мм</dd></div></dl>
+      </div>
+    </section>
+
+    <section class="left" id="engine">
+      <div>
+        <h2>Пять литров, две турбины</h2>
+        <p>V8 собран в Энгельхольме и стоит за спиной водителя.</p>
+        <dl>
+          <div><dt>Мощность</dt><dd>1160 л.с.</dd></div>
+          <div><dt>Крутящий момент</dt><dd>1280 Н·м</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="right" id="wing">
+      <div>
+        <h2>Крыло, которое думает</h2>
+        <p>Активная аэродинамика меняет угол крыла на ходу.</p>
+        <dl><div><dt>Прижимная сила на 250 км/ч</dt><dd>450 кг</dd></div></dl>
+      </div>
+    </section>
+
+    <section class="run">
+      <div class="pin">
+        <div>
+          <p class="speed"><output id="kmh">0</output> км/ч</p>
+          <div id="scale" aria-hidden="true"><i></i><span style="--at:0">0</span><span style="--at:.224">100</span><span style="--at:.447">200</span><span style="--at:.671">300</span><span style="--at:1">447</span></div>
+        </div>
+        <p>4 ноября 2017 года, шоссе 160 в Неваде. Средняя скорость двух заездов: 446,97 км/ч.</p>
+      </div>
+    </section>
+
+    <section class="end">
+      <div>
+        <h2>Всего 25 машин</h2>
+        <p>Потяните, чтобы повернуть.</p>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
