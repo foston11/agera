@@ -35,7 +35,7 @@ if (!calm) {
 
 const canvas = document.querySelector('#gl');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-let ratio = Math.min(devicePixelRatio, 1.5);
+let ratio = Math.min(devicePixelRatio, innerWidth <= 760 ? 1.25 : 1.5);
 renderer.setPixelRatio(ratio);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 const scene = new THREE.Scene();
@@ -134,7 +134,7 @@ new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load('./agera.glb', async ({ 
         .replace('#include <dithering_fragment>', '#include <dithering_fragment>\ngl_FragColor.a *= 0.28 * smoothstep(-0.7, 0.0, vDepth);');
     };
   });
-  vehicle.add(mirror);
+  if (innerWidth > 760) vehicle.add(mirror);
 
   // пара колёс на одной оси крутится вокруг общей поперечной оси
   for (const axle of ['Front', 'Back']) {
@@ -278,6 +278,7 @@ function story(front) {
     const r = THREE.MathUtils.clamp((y - run.at) / (run.el.offsetHeight - innerHeight * 1.3), 0, 1);
     out.speed = y > run.hold ? Math.max(0, 1 - (y - run.hold) / (innerHeight * 0.6)) : Math.pow(r, 1.5);
     out.prog = Math.min(1, y / max);
+    if (innerWidth <= 760) out.night = 0;
     return out;
   };
   if (matchMedia('(pointer: coarse)').matches) {
