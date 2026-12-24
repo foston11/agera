@@ -28,7 +28,6 @@
 
   .end { padding: 15svh 20px calc(76px + env(safe-area-inset-bottom)); }
   #again { bottom: calc(18px + env(safe-area-inset-bottom)); width: 80vw; min-height: 44px; line-height: 1.35; }
-  #load { right: 20px; bottom: 20px; }
   .spot { font-size: 11px; }
 }
 

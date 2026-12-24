@@ -27,7 +27,6 @@ dd { font: 300 clamp(30px, 3.4vw, 50px)/1.2 'Unbounded Variable', sans-serif; }
 .end p { margin-inline: auto; }
 #bar { position: fixed; z-index: 4; top: 0; left: 0; width: 100%; height: 3px; background: var(--hot); transform: scaleX(0); transform-origin: left; }
 #word span { display: inline-block; }
-#load { position: fixed; z-index: 4; right: var(--pad); bottom: var(--pad); font: 300 32px 'Unbounded Variable', sans-serif; }
 
 section[id] { min-height: 160svh; }
 

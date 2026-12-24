@@ -10,6 +10,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import Lenis from 'lenis';
 import { createGlass } from './glass.js';
+import { createLoader } from './loader.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -81,7 +82,10 @@ const drag = { on: false, x: 0, offset: 0, v: 0 };
 let radius = 0.36, lastX = 0, lastKey = '', slow = 0, frames = 0;
 const wheels = [];
 
-const load = document.querySelector('#load');
+const loader = createLoader(calm);
+history.scrollRestoration = 'manual';
+scrollTo(0, 0);
+lenis?.stop();
 new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load('./agera.glb', async ({ scene: car }) => {
   const rig = new THREE.Group();
   rig.add(car);
@@ -147,15 +151,16 @@ new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load('./agera.glb', async ({ 
     document.body.classList.add('gl-glass');
     lastKey = '';
   }
-  load.remove();
+  await loader.done();
+  lenis?.start();
   if (!calm) {
     gsap.to(s, { intro: 0, duration: 2.6, ease: 'expo.out' });
     gsap.from(vehicle.position, { x: -11, duration: 2.2, ease: 'power4.out' });
   }
   story(front);
   loop();
-}, e => { if (e.total) load.textContent = `${Math.round(e.loaded / e.total * 100)}%`; },
-() => { load.textContent = 'Модель не загрузилась. Обновите страницу.'; });
+}, e => { if (e.total) loader.set(Math.min(1, e.loaded / e.total)); },
+() => loader.fail("Модель не загрузилась. Обновите страницу."));
 
 // в самом низу: первый рывок вниз разгоняет машину, следующий возвращает в начало
 function loop() {
