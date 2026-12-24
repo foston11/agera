@@ -4,23 +4,31 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#dfe3e6">
+  <meta name="color-scheme" content="only light">
   <title>Koenigsegg Agera RS</title>
   <style>
     #load { position: fixed; z-index: 10; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; background: radial-gradient(70% 55% at 50% 45%, #fff, #e6eaed 80%); color: #0f1418; clip-path: ellipse(150% 150% at 50% 0%); --p: 0; font-family: 'Unbounded Variable', system-ui, sans-serif; }
-    #load .dial { position: relative; width: min(320px, 74vw); aspect-ratio: 1; }
-    #load svg { width: 100%; height: 100%; overflow: visible; fill: none; transform: rotate(135deg); }
-    #load .track { stroke: #0f1418; stroke-opacity: .1; stroke-width: 2; stroke-dasharray: 75 100; }
-    #load .marks { stroke: #0f1418; stroke-opacity: .4; stroke-width: 8; stroke-dasharray: .25 3.5; mask: url(#arc); }
-    #load .red { stroke: #ff5a0a; stroke-width: 8; stroke-dasharray: .25 1; stroke-dashoffset: -63; }
-    #load .fill { stroke: #ff5a0a; stroke-width: 3; stroke-linecap: round; stroke-dasharray: calc(var(--p) * 75) 100; filter: drop-shadow(0 0 2px #ff5a0a); }
+    #load .dial { position: relative; width: min(340px, 80vw); aspect-ratio: 1; }
+    #load svg { width: 100%; height: 100%; overflow: visible; fill: none; }
+    #load line { stroke: #0f1418; stroke-opacity: .13; stroke-width: 1.6; stroke-linecap: round; transition: stroke .25s, stroke-opacity .25s, translate .35s cubic-bezier(.34, 1.56, .64, 1); }
+    #load line.on { stroke: var(--c); stroke-opacity: 1; translate: var(--x) var(--y); }
+    #load .halo { position: absolute; inset: 14%; border-radius: 50%; background: #fff; box-shadow: 0 30px 70px -30px rgb(15 20 24 / .35), 0 0 0 1px rgb(15 20 24 / .04); }
     #load .needle { position: absolute; inset: 0; rotate: calc(-135deg + var(--p) * 270deg); }
-    #load .needle::before { content: ''; position: absolute; left: calc(50% - 1px); top: 9%; width: 2px; height: 17%; background: linear-gradient(#ff5a0a, transparent); box-shadow: 0 0 12px #ff5a0a; }
+    #load .needle::before { content: ''; position: absolute; left: calc(50% - 1.5px); top: 15%; width: 3px; height: 13%; border-radius: 3px; background: linear-gradient(#ff3d00, rgb(255 90 10 / 0)); filter: drop-shadow(0 0 6px #ff5a0a); }
     #load .value { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; }
-    #load output { font-size: clamp(52px, 16vw, 76px); font-weight: 200; line-height: 1; font-variant-numeric: tabular-nums; }
-    #load small { font-size: 12px; opacity: .5; margin-top: 6px; }
-    #load p { font-size: clamp(22px, 7vw, 34px); font-weight: 700; letter-spacing: .34em; text-indent: .34em; text-align: center; color: transparent; background: linear-gradient(90deg, #0f1418 calc(var(--p) * 100%), rgb(15 20 24 / .12) 0); background-clip: text; -webkit-background-clip: text; }
-    #load.redline .dial { animation: rev .25s ease-in-out; }
-    @keyframes rev { 50% { scale: 1.06; filter: saturate(1.6); } }
+    #load output { font-size: clamp(50px, 15vw, 70px); font-weight: 200; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+    #load small { font-size: 12px; opacity: .5; margin-top: 8px; }
+    #load p { display: flex; gap: .34em; overflow: hidden; padding: .1em 0; font-size: clamp(22px, 7vw, 34px); font-weight: 700; }
+    #load p span { animation: letter 1s cubic-bezier(.16, 1, .3, 1) both; animation-delay: calc(var(--n) * 90ms + .15s); }
+    @keyframes letter { from { translate: 0 120%; } }
+    #load .dial { animation: dial 1.2s cubic-bezier(.16, 1, .3, 1) both; }
+    @keyframes dial { from { opacity: 0; scale: .86; rotate: -14deg; } }
+    #load.redline .dial { animation: rev .35s ease-in-out; }
+    @keyframes rev { 50% { scale: 1.07; } }
+    #load.redline .halo { animation: shock .7s ease-out; }
+    @keyframes shock { from { box-shadow: 0 0 0 0 rgb(255 90 10 / .45); } to { box-shadow: 0 0 0 90px rgb(255 90 10 / 0); } }
+    #sweep { position: fixed; z-index: 9; inset: 0; background: linear-gradient(#ff8a3d, #ff4a00); clip-path: ellipse(150% 150% at 50% 0%); }
+    @media (prefers-reduced-motion: reduce) { #load * { animation: none !important; } }
   </style>
 </head>
 <body>
@@ -29,17 +37,12 @@
   <canvas id="gl" aria-label="3D-модель Koenigsegg Agera RS"></canvas>
   <div id="load" role="status" aria-label="Загрузка">
     <div class="dial">
-      <svg viewBox="0 0 200 200" aria-hidden="true">
-        <mask id="arc"><circle cx="100" cy="100" r="92" pathLength="100" fill="none" stroke="#fff" stroke-width="20" stroke-dasharray="75.3 100"/></mask>
-        <circle cx="100" cy="100" r="92" pathLength="100" class="track"/>
-        <circle cx="100" cy="100" r="80" pathLength="100" class="marks"/>
-        <circle cx="100" cy="100" r="80" pathLength="100" class="red" style="stroke-dasharray:.25 1 .25 1 .25 1 .25 1 .25 1 .25 1 .25 1 .25 1 .25 1 .25 100"/>
-        <circle cx="100" cy="100" r="92" pathLength="100" class="fill"/>
-      </svg>
+      <div class="halo"></div>
+      <svg viewBox="0 0 200 200" aria-hidden="true"></svg>
       <div class="needle"></div>
-      <div class="value"><output>0</output><small>%</small></div>
+      <div class="value"><output>0</output><small>км/ч</small></div>
     </div>
-    <p>AGERA</p>
+    <p aria-hidden="true"><span style="--n:0">A</span><span style="--n:1">G</span><span style="--n:2">E</span><span style="--n:3">R</span><span style="--n:4">A</span></p>
   </div>
   <nav id="dots" aria-label="Разделы"></nav>
   <header><span>Koenigsegg</span><span>Agera RS</span></header>

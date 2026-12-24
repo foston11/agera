@@ -18,6 +18,16 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let lenis;
 if (!calm) {
   lenis = new Lenis({ lerp: 0.045, wheelMultiplier: 0.48, syncTouch: true, syncTouchLerp: 0.05, touchMultiplier: 0.64 });
+  // один темп листания: как ни крути колесо или смахивай, страница не убегает дальше полуэкрана вперёд
+  const go = lenis.scrollTo.bind(lenis);
+  lenis.scrollTo = (target, options) => {
+    if (options?.programmatic === false) {
+      const lead = innerHeight * 0.55;
+      target = Math.min(lenis.animatedScroll + lead, Math.max(lenis.animatedScroll - lead, target));
+      if (options.lerp === 1) options = { ...options, lerp: 0.09 };
+    }
+    go(target, options);
+  };
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add(t => lenis.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);
@@ -147,7 +157,7 @@ new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load('./agera.glb', async ({ 
   await document.fonts.ready;
   if (innerWidth <= 760) {
     await document.fonts.load("800 100px 'Unbounded Variable'");
-    glass = createGlass(renderer, scene);
+    glass = createGlass(renderer);
     document.body.classList.add('gl-glass');
     lastKey = '';
   }
@@ -219,12 +229,12 @@ function loop() {
 
 // Движение не из набора твинов, а из одной функции от позиции скролла плюс одно сглаживание:
 // на быстрой прокрутке нечему спорить и прыгать.
-let glass = null, frameAt = null, goal = null, snap = false;
+let glass = null, frameAt = null, goal = null, snap = false, lag = 0;
 const spots = [];
 
 function story(front) {
   const mobile = () => innerWidth <= 760;
-  const side = v => (mobile() ? { sx: 0, sy: -0.17 } : { sx: v, sy: 0 });
+  const side = v => (mobile() ? { sx: 0, sy: -0.2 } : { sx: v, sy: 0 });
   const whole = { tx: 0, ty: 0.55, tz: 0, fit: 1, night: 0, word: 0 };
   let keys = [], max = 1, run;
   const measure = () => {
@@ -247,10 +257,10 @@ function story(front) {
       // в портрете машина крупнее в три четверти, чем строго сбоку
       const phone = [
         { az: 0.55, el: 0.2, dist: 9.6, sy: -0.04 },
-        { az: Math.PI * 0.36, el: 0.1, dist: 9.6, sy: -0.13 },
-        { dist: 5.2, sy: -0.13 },
-        { az: Math.PI * 1.26, el: 0.34, dist: 8.8, sy: -0.13 },
-        { az: Math.PI * 1.14, el: 0.3, dist: 5.4, sy: -0.13 },
+        { az: Math.PI * 0.36, el: 0.1, dist: 9.6, sy: -0.17 },
+        { dist: 5.2, sy: -0.17 },
+        { az: Math.PI * 1.26, el: 0.34, dist: 8.8, sy: -0.17 },
+        { az: Math.PI * 1.14, el: 0.3, dist: 5.4, sy: -0.17 },
         { az: Math.PI * 0.4, el: 0.08, dist: 9.4, sy: 0 },
         { dist: 11.5, sy: 0.08 },
       ];
@@ -272,7 +282,6 @@ function story(front) {
   };
   if (matchMedia('(pointer: coarse)').matches) {
     document.querySelector('#again').firstChild.textContent = 'Смахните ещё раз вверх, чтобы вернуться в начало';
-    document.querySelector('.end p').textContent = 'Проведите вбок, чтобы повернуть.';
   }
   measure();
   new ResizeObserver(measure).observe(document.querySelector('main'));
@@ -340,10 +349,11 @@ scene.add(ring);
 const kmh = document.querySelector('#kmh'), scale = document.querySelector('#scale'), bar = document.querySelector('#bar');
 const point = new THREE.Vector3();
 const cards = document.querySelectorAll('section[id] > div');
+const hero = document.querySelector('.hero');
 
 const look = { x: 0, y: 0, cx: 0, cy: 0 };
 addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && !calm) { look.x = e.clientX / innerWidth - 0.5; look.y = e.clientY / innerHeight - 0.5; } });
-addEventListener('pointerdown', e => { drag.on = true; drag.x = e.clientX; });
+addEventListener('pointerdown', e => { drag.on = e.pointerType === 'mouse' && innerWidth > 760; drag.x = e.clientX; });
 addEventListener('pointerup', () => { drag.on = false; });
 addEventListener('pointercancel', () => { drag.on = false; });
 addEventListener('pointermove', e => {
@@ -383,15 +393,30 @@ gsap.ticker.add((_, dt) => {
     const k = calm || snap ? 1 : 1 - Math.exp(-sec * 3.2);
     snap = false;
     for (const name in goal) {
-      s[name] = (s[name] ?? goal[name]) + (goal[name] - (s[name] ?? goal[name])) * k;
+      // фон и крупная надпись догоняют быстрее камеры: не зависают серыми на быстрой прокрутке
+      const q = (name === 'night' || name === 'word') && k < 1 ? 1 - Math.exp(-sec * 9) : k;
+      s[name] = (s[name] ?? goal[name]) + (goal[name] - (s[name] ?? goal[name])) * q;
       if (Math.abs(goal[name] - s[name]) < 0.0004) s[name] = goal[name];
     }
   }
   const speed = calm ? 0 : s.speed;
+  for (const card of cards) {
+    const top = card.getBoundingClientRect().top;
+    const stick = parseFloat(getComputedStyle(card).top) || 0;
+    const o = THREE.MathUtils.clamp(top < stick ? 1 - (stick - top) / 90 : 1 - (top - stick) / (innerHeight * 0.28), 0, 1).toFixed(3);
+    if (card.style.opacity !== o) card.style.opacity = o;
+  }
+  // заголовок первого экрана гаснет, пока не наехал на машину
+  const fade = THREE.MathUtils.clamp(1 - scrollY / (innerHeight * 0.3), 0, 1).toFixed(3);
+  if (hero.style.opacity !== fade) hero.style.opacity = fade;
+  // на быстрой прокрутке камера отъезжает, чтобы машина оставалась в кадре целиком
+  const behind = goal && !calm ? Math.min(1, Math.abs(goal.az - s.az) * 0.6 + Math.abs(goal.dist - s.dist) * 0.08) : 0;
+  lag += (behind - lag) * (1 - Math.exp(-sec * 5));
+  if (lag < 0.002) lag = 0;
   const x = vehicle.position.x;
 
   // ничего не изменилось: не тратим GPU и батарею
-  const key = [s.az, s.el, s.dist, s.sx, s.sy, s.tx, s.ty, s.tz, s.night, s.intro, s.speed, s.word ?? 1, s.prog ?? 0, drag.offset, look.cx, look.cy, x, glass ? scrollY : 0].map(n => n.toFixed(4)).join();
+  const key = [s.az, s.el, s.dist, s.sx, s.sy, s.tx, s.ty, s.tz, s.night, s.intro, s.speed, s.word ?? 1, s.prog ?? 0, drag.offset, look.cx, look.cy, x, lag, glass ? scrollY : 0].map(n => n.toFixed(4)).join();
   if (speed < 0.001 && key === lastKey) return;
   lastKey = key;
 
@@ -412,7 +437,7 @@ gsap.ticker.add((_, dt) => {
   const az = s.az + s.intro * 1.2 + drag.offset + look.cx * 0.14;
   const el = Math.max(0.03, s.el + look.cy * 0.06);
   // на узком экране камера отъезжает, чтобы машина помещалась
-  const dist = (s.dist + s.intro * 6) * (1 + (Math.max(1, 1.1 / camera.aspect) - 1) * s.fit);
+  const dist = (s.dist + s.intro * 6) * (1 + (Math.max(1, 1.1 / camera.aspect) - 1) * s.fit) + lag * 4;
   camera.position.set(s.tx + Math.cos(az) * Math.cos(el) * dist, s.ty + Math.sin(el) * dist, s.tz + Math.sin(az) * Math.cos(el) * dist);
   // на разгоне камера дрожит и расширяет угол обзора
   const shake = speed * speed * 0.012;
@@ -445,7 +470,7 @@ gsap.ticker.add((_, dt) => {
   ring.rotation.y = -s.az * 0.35 - drag.offset;
   ring.material.opacity = 0.35 * (1 - s.night);
   if (glass) {
-    const u = glass.back.material.uniforms;
+    const u = glass.uniforms;
     u.alpha.value = (1 - (s.word ?? 1)) * (1 - s.night);
     u.shift.value = Math.sin((s.prog ?? 0) * 14) * 0.02;
   }
