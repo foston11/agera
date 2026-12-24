@@ -9,6 +9,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import Lenis from 'lenis';
+import { createGlass } from './glass.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -119,7 +120,7 @@ new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load('./agera.glb', async ({ 
         .replace('#include <dithering_fragment>', '#include <dithering_fragment>\ngl_FragColor.a *= 0.28 * smoothstep(-0.7, 0.0, vDepth);');
     };
   });
-  if (innerWidth > 760) vehicle.add(mirror);
+  vehicle.add(mirror);
 
   // пара колёс на одной оси крутится вокруг общей поперечной оси
   for (const axle of ['Front', 'Back']) {
@@ -140,6 +141,12 @@ new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load('./agera.glb', async ({ 
   // шейдеры и текстуры готовим заранее, чтобы первый скролл не дёргался
   await renderer.compileAsync(scene, camera);
   await document.fonts.ready;
+  if (innerWidth <= 760) {
+    await document.fonts.load("800 100px 'Unbounded Variable'");
+    glass = createGlass(renderer, scene);
+    document.body.classList.add('gl-glass');
+    lastKey = '';
+  }
   load.remove();
   if (!calm) {
     gsap.to(s, { intro: 0, duration: 2.6, ease: 'expo.out' });
@@ -207,7 +214,7 @@ function loop() {
 
 // Движение не из набора твинов, а из одной функции от позиции скролла плюс одно сглаживание:
 // на быстрой прокрутке нечему спорить и прыгать.
-let frameAt = null, goal = null, snap = false;
+let glass = null, frameAt = null, goal = null, snap = false;
 const spots = [];
 
 function story(front) {
@@ -229,18 +236,18 @@ function story(front) {
       key('#engine', { ...whole, az: Math.PI * 1.22, el: 0.3, dist: 10, ...side(0.19) }),
       key('#wing', { ...whole, az: Math.PI * 1.12, el: 0.26, dist: 5.6, tx: -1.7, ty: 0.85, fit: 0.6, ...side(-0.2) }),
       key('.run', { ...whole, az: Math.PI / 2, el: 0.04, dist: 12, sx: 0, sy: 0.02, night: 1 }),
-      key('.end', { ...whole, az: Math.PI * 2.2, el: 0.42, dist: 13, sx: 0, sy: 0.04 }),
+      key('.end', { ...whole, az: Math.PI * 2.2, el: 0.42, dist: 14, sx: 0, sy: 0.11 }),
     ];
     if (mobile()) {
       // в портрете машина крупнее в три четверти, чем строго сбоку
       const phone = [
         { az: 0.55, el: 0.2, dist: 9.6, sy: -0.04 },
-        { az: Math.PI * 0.36, el: 0.1, dist: 9.6, sy: -0.2 },
-        { dist: 5.2, sy: -0.2 },
-        { az: Math.PI * 1.26, el: 0.34, dist: 8.8, sy: -0.2 },
-        { az: Math.PI * 1.14, el: 0.3, dist: 5.4, sy: -0.2 },
+        { az: Math.PI * 0.36, el: 0.1, dist: 9.6, sy: -0.13 },
+        { dist: 5.2, sy: -0.13 },
+        { az: Math.PI * 1.26, el: 0.34, dist: 8.8, sy: -0.13 },
+        { az: Math.PI * 1.14, el: 0.3, dist: 5.4, sy: -0.13 },
         { az: Math.PI * 0.4, el: 0.08, dist: 9.4, sy: 0 },
-        { dist: 10.5, sy: 0.02 },
+        { dist: 11.5, sy: 0.08 },
       ];
       keys.forEach((k, n) => Object.assign(k.state, phone[n]));
     }
@@ -327,6 +334,7 @@ const ring = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('pos
 scene.add(ring);
 const kmh = document.querySelector('#kmh'), scale = document.querySelector('#scale'), bar = document.querySelector('#bar');
 const point = new THREE.Vector3();
+const cards = document.querySelectorAll('section[id] > div');
 
 const look = { x: 0, y: 0, cx: 0, cy: 0 };
 addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && !calm) { look.x = e.clientX / innerWidth - 0.5; look.y = e.clientY / innerHeight - 0.5; } });
@@ -378,7 +386,7 @@ gsap.ticker.add((_, dt) => {
   const x = vehicle.position.x;
 
   // ничего не изменилось: не тратим GPU и батарею
-  const key = [s.az, s.el, s.dist, s.sx, s.sy, s.tx, s.ty, s.tz, s.night, s.intro, s.speed, s.word ?? 1, s.prog ?? 0, drag.offset, look.cx, look.cy, x].map(n => n.toFixed(4)).join();
+  const key = [s.az, s.el, s.dist, s.sx, s.sy, s.tx, s.ty, s.tz, s.night, s.intro, s.speed, s.word ?? 1, s.prog ?? 0, drag.offset, look.cx, look.cy, x, glass ? scrollY : 0].map(n => n.toFixed(4)).join();
   if (speed < 0.001 && key === lastKey) return;
   lastKey = key;
 
@@ -431,7 +439,13 @@ gsap.ticker.add((_, dt) => {
   scale.style.setProperty('--v', s.speed);
   ring.rotation.y = -s.az * 0.35 - drag.offset;
   ring.material.opacity = 0.35 * (1 - s.night);
+  if (glass) {
+    const u = glass.back.material.uniforms;
+    u.alpha.value = (1 - (s.word ?? 1)) * (1 - s.night);
+    u.shift.value = (s.prog ?? 0) * 1.6;
+  }
   renderer.render(scene, camera);
+  if (glass && innerWidth <= 760) glass.render(cards, bg);
 
   for (const spot of spots) {
     const key = spot.key();

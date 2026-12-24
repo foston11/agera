@@ -40,3 +40,23 @@
   p { font-size: 13px; }
   dd { font-size: 24px; }
 }
+
+/* жидкое стекло рисует glass.js; здесь только тень и читаемость текста */
+@media (max-width: 760px) {
+  .gl-glass section[id] > div { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; border-radius: 30px; box-shadow: 0 20px 44px -18px rgb(15 20 24 / .4); }
+  .gl-glass section[id] :is(h2, p, dt, dd) { text-shadow: 0 0 10px rgb(255 255 255 / .9), 0 0 3px rgb(255 255 255 / .8); }
+  .gl-glass section[id] p, .gl-glass section[id] dt { color: #20282e; font-weight: 500; }
+
+  /* разгон: цифры и шкала не спорят с машиной */
+  .pin { padding-top: 15svh; }
+  .speed { font-size: 13px; }
+  .speed output { font-size: 19vw; }
+  #scale { width: 62vw; height: 24px; margin-top: 12px; background-size: 100% 4px; }
+  #scale i { height: 4px; }
+  #scale span { top: 9px; font-size: 10px; }
+  #scale span:not(:first-of-type):not(:last-of-type) { display: none; }
+  .pin > p { font-size: 13px; }
+
+  .end { padding-top: calc(76px + env(safe-area-inset-top)); }
+  .end h2 { font-size: 24px; }
+}
